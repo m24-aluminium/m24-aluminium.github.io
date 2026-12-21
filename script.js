@@ -51,11 +51,17 @@ function parallax() {
 }
 onScroll();
 
-// Quote form (front-end only: connect to an email service or backend before launch)
+// Quote form: opens the visitor's email app with the enquiry pre-filled
 document.getElementById('quote').addEventListener('submit', e => {
   e.preventDefault();
-  document.getElementById('ok').textContent = 'Thank you. We’ll be in touch shortly to arrange your free quotation.';
-  e.target.reset();
+  const f = new FormData(e.target);
+  const subject = `Quotation request: ${f.get('service')} (${f.get('locality') || 'Malta'})`;
+  const body = [
+    `Name: ${f.get('name')}`, `Phone: ${f.get('phone')}`, `Email: ${f.get('email') || '-'}`,
+    `Service: ${f.get('service')}`, `Locality: ${f.get('locality') || '-'}`, '', f.get('message') || ''
+  ].join('\n');
+  location.href = `mailto:lamebrazi@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  document.getElementById('ok').classList.add('show');
 });
 
 document.getElementById('yr').textContent = new Date().getFullYear();
